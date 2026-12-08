@@ -9,7 +9,7 @@ clock = pygame.time.Clock()
 board = [[0]* 10 for _ in range(20)]
 
 shapes = [
-    [[1, 1, 1, 1]],
+    [[1,1,1,1]],
     [[1,1],[1,1]],
     [[0,1,0],[1,1,1]],
     [[1,0],[1,0],[1,1]],
@@ -28,6 +28,7 @@ def new_piece():
 piece, color, x, y = new_piece()
 
 def valid(shape, px, py):
+
     for r, row in enumerate(shape):
         for c, cell in enumerate(row):
             if cell:
@@ -38,9 +39,14 @@ def valid(shape, px, py):
                     return False
     return True
 
+
 running = True
 timer = 0
 game_over = False
+score = 0
+lines_cleared = 0
+lines = 0
+
 
 while running:
     timer += clock.tick(60)
@@ -69,20 +75,29 @@ while running:
             for r, row in enumerate(piece):
                 for c, cell in enumerate(row):
                     if cell:
-                        board[y+r][x+c] = color
+                        board[y+r][x+c] = color + 1
 
+            lines = len([row for row in board if all(row)])
+            score += lines * 100
             board = [row for row in board if not all(row)]
+            score += 10
+            pygame.display.set_caption(f"Tetris - Score: {score}")
+            
+
             while len(board) < 20:
                 board.insert(0, [0]*10)
+               
+
             piece, color, x, y = new_piece()
             if not valid(piece, x, y):  
                 game_over = True
+                pygame.display.set_caption(f"Tetris - Game Over! Final Score: {score}")
 
     screen.fill("black")
     for r, row in enumerate(board):
         for c, cell in enumerate(row):
             if cell:
-                pygame.draw.rect(screen, colors[cell], (c*30, r*30, 29, 29))
+                pygame.draw.rect(screen, colors[cell-1], (c*30, r*30, 29, 29))
 
     if not game_over:
         for r, row in enumerate(piece):
@@ -91,4 +106,5 @@ while running:
                     pygame.draw.rect(screen, colors[color], ((x+c)*30, (y+r)*30, 29, 29))
 
     pygame.display.flip()
-    pygame.display.set_caption(f"Tetris - Score: {sum(sum(1 for cell in row if cell) for row in board)}")
+    
+    
